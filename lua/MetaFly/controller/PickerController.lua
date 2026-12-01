@@ -1,20 +1,22 @@
 local config = require("MetaFly.config"):getInstance()
 local ViewFactory = require("MetaFly.view.ViewFactory")
+local MetaFlyView = require("MetaFly.model.MetaFlyView")
 local pickerView = require("MetaFly.model.PickerView")
 local picker = require("MetaFly.picker.SnacksNotePicker")
+local valuePicker = require("MetaFly.picker.SnacksValuesPicker")
 
-local logger = config:getLogger().child("controller").child("NotesPickerController")
+local logger = config:getLogger().child("controller").child("PickerController")
 
-local NotesPickerController = {}
+local PickerController = {}
 
-function NotesPickerController.showBufferPicker()
+function PickerController.showBufferPicker()
 	local view = require("MetaFly.model.BufferPickerView").new({})
 	local options = {}
 	picker.notes(view, options)
 end
 
-function NotesPickerController.showPicker(pickerName)
-	local view = NotesPickerController.createPickerview(pickerName)
+function PickerController.showPicker(pickerName)
+	local view = PickerController.createPickerview(pickerName)
 	if view == nil then
 		return
 	end
@@ -22,7 +24,7 @@ function NotesPickerController.showPicker(pickerName)
 	picker.notes(view, options)
 end
 
-function NotesPickerController.createPickerview(fileName)
+function PickerController.createPickerview(fileName)
 	logger.info("called with fileName: " .. tostring(fileName))
 	if fileName ~= nil and fileName ~= "" then
 		local view = ViewFactory.readFromFile(fileName)
@@ -43,4 +45,16 @@ function NotesPickerController.createPickerview(fileName)
 	end
 end
 
-return NotesPickerController
+function PickerController.showValuesPicker(pickerName)
+	logger.info("showValuesPicker called with pickerName: " .. tostring(pickerName))
+	local view = ViewFactory.readFromFile(pickerName)
+	if view == nil then
+		logger.error("Failed to load picker view from file: " .. pickerName)
+		vim.notify("Failed to load picker view from file: " .. pickerName, vim.log.levels.ERROR)
+		return
+	end
+	local values = view:getViewData()
+	valuePicker.open(values)
+end
+
+return PickerController

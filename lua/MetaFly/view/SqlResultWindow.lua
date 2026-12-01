@@ -1,3 +1,4 @@
+local config = require("MetaFly.config"):getInstance()
 local Popup = require("nui.popup")
 local event = require("nui.utils.autocmd").event
 
@@ -90,11 +91,12 @@ end
 ---@param beginline string|nil Optional line to insert at the beginning of the content
 ---@param endline string|nil Optional line to insert at the end of the content
 function SqlResultWindow:setContent(lines, beginline, endline)
+	-- logger.debug("MetaFly view: " .. tostring(lines))
 	self.content = lines
 	self.beginline = beginline or ""
 	self.endline = endline or ""
 	vim.bo[self.popup.bufnr].modifiable = true
-	vim.api.nvim_buf_set_lines(self.popup.bufnr, 0, -1, false, lines)
+	vim.api.nvim_buf_set_lines(self.popup.bufnr, 0, -1, false, vim.inspect(lines))
 	vim.bo[self.popup.bufnr].modifiable = false
 end
 

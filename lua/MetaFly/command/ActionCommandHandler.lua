@@ -1,11 +1,11 @@
 local config = require("MetaFly.config"):getInstance()
-local notesPickerController = require("MetaFly.controller.NotesPickerController")
+local pickerController = require("MetaFly.controller.PickerController")
 local viewController = require("MetaFly.controller.ViewController")
 local logger = config:getLogger()
 
 -- ActionCommandHandler provides an alternative command handler for the "MetaFly"
 -- command that supports a set of well-defined actions (open, view, select, query,
--- search, explore).  When no action is supplied the user is prompted interactively
+-- search).  When no action is supplied the user is prompted interactively
 -- to choose one.  Any additional arguments for an action are forwarded as a single
 -- string so that each action handler can parse them freely.
 
@@ -18,7 +18,7 @@ ActionCommandHandler.lastAction = function()
 end
 
 -- The ordered list of supported actions.
-ActionCommandHandler.ACTIONS = { "open", "buffers", "view", "select", "query", "search", "explore", "refresh" }
+ActionCommandHandler.ACTIONS = { "open", "buffers", "values", "view", "select", "query", "search", "refresh" }
 
 -- Dispatch table mapping action names to their handler functions.
 -- Populated after the handler functions are defined below.
@@ -75,13 +75,19 @@ end
 function ActionCommandHandler.executeOpen(args)
 	logger.info("MetaFly action: open" .. (args and (" args=" .. args) or ""))
 	vim.notify("MetaFly open: " .. tostring(args), vim.log.levels.INFO)
-	notesPickerController.showPicker(args)
+	pickerController.showPicker(args)
 end
 
 function ActionCommandHandler.executeBuffers(args)
 	logger.info("MetaFly action: buffers" .. (args and (" args=" .. args) or ""))
 	vim.notify("MetaFly buffers: " .. tostring(args), vim.log.levels.INFO)
-	notesPickerController.showBufferPicker()
+	pickerController.showBufferPicker()
+end
+
+function ActionCommandHandler.executeValues(args)
+	logger.info("MetaFly action: values" .. (args and (" args=" .. args) or ""))
+	vim.notify("MetaFly values: " .. tostring(args), vim.log.levels.INFO)
+	pickerController.showBufferPicker()
 end
 
 -- Display a view, optionally specified by args.
@@ -114,13 +120,6 @@ function ActionCommandHandler.executeSearch(args)
 	vim.notify("MetaFly search: " .. tostring(args), vim.log.levels.INFO)
 end
 
--- Explore the note collection, optionally scoped by args.
--- @param args  string|nil  Free-form scope or starting path.
-function ActionCommandHandler.executeExplore(args)
-	logger.info("MetaFly action: explore" .. (args and (" args=" .. args) or ""))
-	vim.notify("MetaFly explore: " .. tostring(args), vim.log.levels.INFO)
-end
-
 -- Refresh all MetaFly view regions in the current buffer.
 -- Validates the buffer first and replaces outdated view data with fresh results.
 -- @param args  string|nil  Currently unused.
@@ -137,7 +136,7 @@ actionDispatch["view"] = ActionCommandHandler.executeView
 actionDispatch["select"] = ActionCommandHandler.executeSelect
 actionDispatch["query"] = ActionCommandHandler.executeQuery
 actionDispatch["search"] = ActionCommandHandler.executeSearch
-actionDispatch["explore"] = ActionCommandHandler.executeExplore
 actionDispatch["refresh"] = ActionCommandHandler.executeRefresh
+actionDispatch["values"] = ActionCommandHandler.executeValues
 
 return ActionCommandHandler
