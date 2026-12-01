@@ -43,6 +43,8 @@ function MetaFlyView.new(values)
 	if values["sqlMode"] ~= nil then
 		self.sqlMode = values["sqlMode"]
 	end
+	self.resultHandlers = values["resultHandlers"]
+	self.formatter = values["formatter"]
 
 	return self
 end
@@ -76,6 +78,7 @@ function MetaFlyView:getViewData()
 	local statement = self:getSelectStatement()
 	logger:debug("Executing SQL statement for view '" .. self.name .. "': " .. tostring(statement))
 	logger:debug("SQL mode for view '" .. self.name .. "': " .. tostring(self.sqlMode))
+
 	return self:getSqlResult()
 end
 

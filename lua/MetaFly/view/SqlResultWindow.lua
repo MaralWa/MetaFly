@@ -96,7 +96,7 @@ function SqlResultWindow:setContent(lines, beginline, endline)
 	self.beginline = beginline or ""
 	self.endline = endline or ""
 	vim.bo[self.popup.bufnr].modifiable = true
-	vim.api.nvim_buf_set_lines(self.popup.bufnr, 0, -1, false, vim.inspect(lines))
+	vim.api.nvim_buf_set_lines(self.popup.bufnr, 0, -1, false, self.content)
 	vim.bo[self.popup.bufnr].modifiable = false
 end
 
