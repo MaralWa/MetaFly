@@ -85,13 +85,20 @@ SnacksValuesPicker.open = function(values)
 		win = {
 			input = {
 				keys = {
+					["<F1>"] = { "toggle_help_input", mode = { "n", "i" }, desc = "Show keyboard help" },
+					["<CR>"] = { "confirm", mode = { "n", "i" }, desc = "Insert comma-separated values" },
 					["<c-x>"] = { "insert_markdown", mode = { "n", "i" }, desc = "Insert Markdown list" },
 					["<a-j>"] = { "insert_json", mode = { "n", "i" }, desc = "Insert JSON array" },
 					["<a-n>"] = { "insert_numbered", mode = { "n", "i" }, desc = "Insert numbered list" },
 				},
 			},
 			list = {
+				wo = {
+					winbar = " F1: Help | Tab/S-Tab: Select | Enter: Commas | Alt-J: JSON | Ctrl-X: Bullets | Alt-N: Numbered",
+				},
 				keys = {
+					["<F1>"] = { "toggle_help_list", mode = "n", desc = "Show keyboard help" },
+					["<CR>"] = { "confirm", mode = "n", desc = "Insert comma-separated values" },
 					["<c-x>"] = { "insert_markdown", mode = "n", desc = "Insert Markdown list" },
 					["<a-j>"] = { "insert_json", mode = "n", desc = "Insert JSON array" },
 					["<a-n>"] = { "insert_numbered", mode = "n", desc = "Insert numbered list" },

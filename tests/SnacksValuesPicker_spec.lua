@@ -113,6 +113,22 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 		end
 	end)
 
+	it("shows a keyboard legend and provides help in both picker windows", function()
+		SnacksValuesPicker.open({ "apple" })
+		assert.are.equal(
+			" F1: Help | Tab/S-Tab: Select | Enter: Commas | Alt-J: JSON | Ctrl-X: Bullets | Alt-N: Numbered",
+			options.win.list.wo.winbar
+		)
+		assert.are.equal("toggle_help_input", options.win.input.keys["<F1>"][1])
+		assert.are.same({ "n", "i" }, options.win.input.keys["<F1>"].mode)
+		assert.are.equal("toggle_help_list", options.win.list.keys["<F1>"][1])
+		assert.are.equal("n", options.win.list.keys["<F1>"].mode)
+		for _, win in ipairs({ "input", "list" }) do
+			assert.are.equal("confirm", options.win[win].keys["<CR>"][1])
+			assert.are.equal("Insert comma-separated values", options.win[win].keys["<CR>"].desc)
+		end
+	end)
+
 	it("does not insert or close for new formats without a selection", function()
 		SnacksValuesPicker.open({ "apple" })
 		for _, action in ipairs({ "insert_json", "insert_numbered" }) do

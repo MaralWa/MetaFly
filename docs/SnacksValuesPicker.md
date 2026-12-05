@@ -13,6 +13,9 @@ Use the normal Snacks picker controls to filter the list. Press `Tab` or
 `Shift-Tab` to mark values. Marked values are inserted in selection order;
 if none are marked, the highlighted value is used. Identical values can be
 marked independently. Escape cancels without changing the buffer.
+The list window shows a shortcut legend; press `F1` in the input or list window
+to open the full keyboard help, including when the window is too narrow to show
+the whole legend.
 
 - `Enter` inserts values separated by `, `, for example `apple, pear`.
 - `Alt-J` inserts a JSON array, for example `[ "apple", "pear" ]`.
