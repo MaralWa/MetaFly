@@ -58,7 +58,7 @@ function PickerController.showValuesPicker(pickerName)
 	for _, row in ipairs(getSqlResult) do
 		table.insert(values, row.value)
 	end
-	valuePicker.open(values)
+	valuePicker.open(values, view.description)
 end
 
 return PickerController

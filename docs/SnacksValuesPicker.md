@@ -9,6 +9,10 @@ require a MetaFly database.
 require("MetaFly.picker.SnacksValuesPicker").open({ "apple", "pear", "plum" })
 ```
 
+For a YAML-defined values picker, the view's `description` is used as the
+title. Direct callers can pass an optional title as the second argument; when
+the title is missing or empty, it defaults to `Values`.
+
 Use the normal Snacks picker controls to filter the list. Press `Tab` or
 `Shift-Tab` to mark values. Marked values are inserted in selection order;
 if none are marked, the highlighted value is used. Identical values can be

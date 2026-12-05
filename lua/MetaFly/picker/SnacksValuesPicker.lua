@@ -1,7 +1,8 @@
 local SnacksValuesPicker = {}
 
 ---@param values string[]
-SnacksValuesPicker.open = function(values)
+---@param title? string
+SnacksValuesPicker.open = function(values, title)
 	if type(values) ~= "table" then
 		vim.notify("Values must be a list of strings", vim.log.levels.ERROR)
 		return
@@ -63,7 +64,7 @@ SnacksValuesPicker.open = function(values)
 	end
 
 	Snacks.picker.pick({
-		title = "Values",
+		title = type(title) == "string" and title ~= "" and title or "Values",
 		items = items,
 		format = "text",
 		preview = "none",

@@ -44,6 +44,37 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 		assert.are.same({ "preview" }, options.layout.hidden)
 	end)
 
+	it("uses an optional title or falls back to Values", function()
+		SnacksValuesPicker.open({ "apple" }, "Select fruit")
+		assert.are.equal("Select fruit", options.title)
+		SnacksValuesPicker.open({ "apple" })
+		assert.are.equal("Values", options.title)
+		SnacksValuesPicker.open({ "apple" }, "")
+		assert.are.equal("Values", options.title)
+	end)
+
+	it("uses the YAML view description as the picker title", function()
+		local ViewFactory = require("MetaFly.view.ViewFactory")
+		local MetaFlyView = require("MetaFly.model.MetaFlyView")
+		local PickerController = require("MetaFly.controller.PickerController")
+		local resolveFileName = ViewFactory.resolveFileName
+		local getSqlResult = MetaFlyView.getSqlResult
+		ViewFactory.resolveFileName = function()
+			return vim.fn.getcwd() .. "/tests/TestData/Views/NotesPicker.yaml"
+		end
+		MetaFlyView.getSqlResult = function()
+			return { { value = "apple" }, { value = "pear" } }
+		end
+
+		local ok, err = pcall(PickerController.showValuesPicker, "NotesPicker")
+		ViewFactory.resolveFileName = resolveFileName
+		MetaFlyView.getSqlResult = getSqlResult
+		assert.is_true(ok, tostring(err))
+		assert.are.equal("Notes from some NoteBox", options.title)
+		assert.are.equal("apple", options.items[1].text)
+		assert.are.equal("pear", options.items[2].text)
+	end)
+
 	it("inserts the current value at the original cursor when nothing is marked", function()
 		SnacksValuesPicker.open({ "apple", "pear" })
 		local instance = picker({})
