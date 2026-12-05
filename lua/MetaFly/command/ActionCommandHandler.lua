@@ -87,7 +87,7 @@ end
 function ActionCommandHandler.executeValues(args)
 	logger.info("MetaFly action: values" .. (args and (" args=" .. args) or ""))
 	vim.notify("MetaFly values: " .. tostring(args), vim.log.levels.INFO)
-	pickerController.showBufferPicker()
+	pickerController.showValuesPicker(args)
 end
 
 -- Display a view, optionally specified by args.

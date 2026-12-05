@@ -53,7 +53,11 @@ function PickerController.showValuesPicker(pickerName)
 		vim.notify("Failed to load picker view from file: " .. pickerName, vim.log.levels.ERROR)
 		return
 	end
-	local values = view:getViewData()
+	local getSqlResult = view:getSqlResult()
+	local values = {}
+	for _, row in ipairs(getSqlResult) do
+		table.insert(values, row.value)
+	end
 	valuePicker.open(values)
 end
 
