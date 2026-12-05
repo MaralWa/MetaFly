@@ -15,11 +15,19 @@ if none are marked, the highlighted value is used. Identical values can be
 marked independently. Escape cancels without changing the buffer.
 
 - `Enter` inserts values separated by `, `, for example `apple, pear`.
+- `Alt-J` inserts a JSON array, for example `[ "apple", "pear" ]`.
 - `Ctrl-X` inserts Markdown list items, one per line, for example:
 
   ```markdown
   - apple
   - pear
+  ```
+
+- `Alt-N` inserts numbered list items, one per line, for example:
+
+  ```markdown
+  1. apple
+  2. pear
   ```
 
 Insertion is characterwise at the saved cursor position: text before the cursor

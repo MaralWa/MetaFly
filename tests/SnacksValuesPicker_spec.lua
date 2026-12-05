@@ -69,6 +69,62 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 		assert.are.same({ "before - äpfel", "- pearAFTER" }, vim.api.nvim_buf_get_lines(buffer, 0, -1, false))
 	end)
 
+	it("inserts marked values as an escaped JSON array in selection order", function()
+		local values = { 'a"b', "c\\d", "\t", "äpfel", "" }
+		SnacksValuesPicker.open(values)
+		local instance = picker({ options.items[3], options.items[1], options.items[2], options.items[4], options.items[5] })
+		options.actions.insert_json(instance, nil)
+
+		local line = vim.api.nvim_buf_get_lines(buffer, 0, -1, false)[1]
+		assert.is_true(instance.closed)
+		assert.are.equal('before [ "\\t", "a\\"b", "c\\\\d", "äpfel", "" ]AFTER', line)
+		assert.are.same({ "\t", 'a"b', "c\\d", "äpfel", "" }, vim.json.decode(line:sub(8, -6)))
+	end)
+
+	it("inserts marked values as numbered items in selection order", function()
+		SnacksValuesPicker.open({ "apple", "pear", "plum" })
+		local instance = picker({ options.items[3], options.items[1] })
+		options.actions.insert_numbered(instance, options.items[2])
+
+		assert.is_true(instance.closed)
+		assert.are.same({ "before 1. plum", "2. appleAFTER" }, vim.api.nvim_buf_get_lines(buffer, 0, -1, false))
+	end)
+
+	it("uses the current value for each new format when nothing is marked", function()
+		SnacksValuesPicker.open({ "apple" })
+		options.actions.insert_json(picker({}), options.items[1])
+		assert.are.same({ 'before [ "apple" ]AFTER' }, vim.api.nvim_buf_get_lines(buffer, 0, -1, false))
+
+		vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "before AFTER" })
+		vim.api.nvim_win_set_cursor(0, { 1, 7 })
+		SnacksValuesPicker.open({ "apple" })
+		options.actions.insert_numbered(picker({}), options.items[1])
+		assert.are.same({ "before 1. appleAFTER" }, vim.api.nvim_buf_get_lines(buffer, 0, -1, false))
+	end)
+
+	it("provides format shortcuts in both picker windows", function()
+		SnacksValuesPicker.open({ "apple" })
+		for _, win in ipairs({ "input", "list" }) do
+			assert.are.equal("insert_markdown", options.win[win].keys["<c-x>"][1])
+			assert.are.equal("insert_json", options.win[win].keys["<a-j>"][1])
+			assert.are.equal("insert_numbered", options.win[win].keys["<a-n>"][1])
+			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<a-j>"].mode)
+			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<a-n>"].mode)
+		end
+	end)
+
+	it("does not insert or close for new formats without a selection", function()
+		SnacksValuesPicker.open({ "apple" })
+		for _, action in ipairs({ "insert_json", "insert_numbered" }) do
+			local instance = picker({})
+			options.actions[action](instance, nil)
+			assert.is_false(instance.closed)
+		end
+		assert.are.equal(vim.log.levels.WARN, notifications[1][2])
+		assert.are.equal(vim.log.levels.WARN, notifications[2][2])
+		assert.are.same({ "before AFTER" }, vim.api.nvim_buf_get_lines(buffer, 0, -1, false))
+	end)
+
 	it("keeps duplicate values independently selectable", function()
 		SnacksValuesPicker.open({ "same", "same" })
 		assert.are_not.equal(options.items[1]._select_key, options.items[2]._select_key)

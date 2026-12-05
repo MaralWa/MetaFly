@@ -23,7 +23,7 @@ SnacksValuesPicker.open = function(values)
 	local buffer = vim.api.nvim_get_current_buf()
 	local cursor = vim.api.nvim_win_get_cursor(0)
 
-	local function insert(picker, item, markdown)
+	local function insert(picker, item, format)
 		local selected = picker:selected()
 		if #selected == 0 and item then
 			selected = { item }
@@ -34,10 +34,20 @@ SnacksValuesPicker.open = function(values)
 		end
 
 		local lines = {}
-		for _, selectedItem in ipairs(selected) do
-			table.insert(lines, (markdown and "- " or "") .. selectedItem.text)
+		for index, selectedItem in ipairs(selected) do
+			local value = selectedItem.text
+			if format == "json" then
+				value = vim.json.encode(value)
+			elseif format == "markdown" then
+				value = "- " .. value
+			elseif format == "numbered" then
+				value = index .. ". " .. value
+			end
+			table.insert(lines, value)
 		end
-		if not markdown then
+		if format == "json" then
+			lines = { "[ " .. table.concat(lines, ", ") .. " ]" }
+		elseif format == "comma" then
 			lines = { table.concat(lines, ", ") }
 		end
 
@@ -59,22 +69,32 @@ SnacksValuesPicker.open = function(values)
 		preview = "none",
 		layout = { hidden = { "preview" } },
 		confirm = function(picker, item)
-			insert(picker, item, false)
+			insert(picker, item, "comma")
 		end,
 		actions = {
 			insert_markdown = function(picker, item)
-				insert(picker, item, true)
+				insert(picker, item, "markdown")
+			end,
+			insert_json = function(picker, item)
+				insert(picker, item, "json")
+			end,
+			insert_numbered = function(picker, item)
+				insert(picker, item, "numbered")
 			end,
 		},
 		win = {
 			input = {
 				keys = {
 					["<c-x>"] = { "insert_markdown", mode = { "n", "i" }, desc = "Insert Markdown list" },
+					["<a-j>"] = { "insert_json", mode = { "n", "i" }, desc = "Insert JSON array" },
+					["<a-n>"] = { "insert_numbered", mode = { "n", "i" }, desc = "Insert numbered list" },
 				},
 			},
 			list = {
 				keys = {
 					["<c-x>"] = { "insert_markdown", mode = "n", desc = "Insert Markdown list" },
+					["<a-j>"] = { "insert_json", mode = "n", desc = "Insert JSON array" },
+					["<a-n>"] = { "insert_numbered", mode = "n", desc = "Insert numbered list" },
 				},
 			},
 		},
