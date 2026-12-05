@@ -56,6 +56,8 @@ SnacksValuesPicker.open = function(values)
 		title = "Values",
 		items = items,
 		format = "text",
+		preview = "none",
+		layout = { hidden = { "preview" } },
 		confirm = function(picker, item)
 			insert(picker, item, false)
 		end,

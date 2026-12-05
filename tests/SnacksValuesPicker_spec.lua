@@ -38,6 +38,12 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 		}
 	end
 
+	it("opens without a file preview", function()
+		SnacksValuesPicker.open({ "apple", "pear" })
+		assert.are.equal("none", options.preview)
+		assert.are.same({ "preview" }, options.layout.hidden)
+	end)
+
 	it("inserts the current value at the original cursor when nothing is marked", function()
 		SnacksValuesPicker.open({ "apple", "pear" })
 		local instance = picker({})
