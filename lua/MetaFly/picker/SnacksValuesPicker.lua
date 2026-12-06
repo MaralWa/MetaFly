@@ -57,7 +57,8 @@ SnacksValuesPicker.open = function(values, title)
 			vim.notify("The original buffer is no longer available", vim.log.levels.ERROR)
 			return
 		end
-		local ok, err = pcall(vim.api.nvim_buf_set_text, buffer, cursor[1] - 1, cursor[2], cursor[1] - 1, cursor[2], lines)
+		local ok, err =
+			pcall(vim.api.nvim_buf_set_text, buffer, cursor[1] - 1, cursor[2], cursor[1] - 1, cursor[2], lines)
 		if not ok then
 			vim.notify("Failed to insert selected values: " .. tostring(err), vim.log.levels.ERROR)
 		end
@@ -89,20 +90,20 @@ SnacksValuesPicker.open = function(values, title)
 					["<F1>"] = { "toggle_help_input", mode = { "n", "i" }, desc = "Show keyboard help" },
 					["<CR>"] = { "confirm", mode = { "n", "i" }, desc = "Insert comma-separated values" },
 					["<c-x>"] = { "insert_markdown", mode = { "n", "i" }, desc = "Insert Markdown list" },
-					["<a-j>"] = { "insert_json", mode = { "n", "i" }, desc = "Insert JSON array" },
-					["<a-n>"] = { "insert_numbered", mode = { "n", "i" }, desc = "Insert numbered list" },
+					["<c-j>"] = { "insert_json", mode = { "n", "i" }, desc = "Insert JSON array" },
+					["<c-n>"] = { "insert_numbered", mode = { "n", "i" }, desc = "Insert numbered list" },
 				},
 			},
 			list = {
 				wo = {
-					winbar = " F1: Help | Tab/S-Tab: Select | Enter: Commas | Alt-J: JSON | Ctrl-X: Bullets | Alt-N: Numbered",
+					winbar = " F1: Help | Tab/S-Tab: Select | Enter: Commas | Ctrl-J: JSON | Ctrl-X: Bullets | Ctrl-N: Numbered",
 				},
 				keys = {
 					["<F1>"] = { "toggle_help_list", mode = "n", desc = "Show keyboard help" },
 					["<CR>"] = { "confirm", mode = "n", desc = "Insert comma-separated values" },
 					["<c-x>"] = { "insert_markdown", mode = "n", desc = "Insert Markdown list" },
-					["<a-j>"] = { "insert_json", mode = "n", desc = "Insert JSON array" },
-					["<a-n>"] = { "insert_numbered", mode = "n", desc = "Insert numbered list" },
+					["<c-j>"] = { "insert_json", mode = "n", desc = "Insert JSON array" },
+					["<c-n>"] = { "insert_numbered", mode = "n", desc = "Insert numbered list" },
 				},
 			},
 		},

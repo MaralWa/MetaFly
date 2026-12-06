@@ -18,7 +18,7 @@ ActionCommandHandler.lastAction = function()
 end
 
 -- The ordered list of supported actions.
-ActionCommandHandler.ACTIONS = { "open", "buffers", "values", "view", "select", "query", "search", "refresh" }
+ActionCommandHandler.ACTIONS = { "open", "buffers", "view", "select", "query", "search", "refresh" }
 
 -- Dispatch table mapping action names to their handler functions.
 -- Populated after the handler functions are defined below.
@@ -84,12 +84,6 @@ function ActionCommandHandler.executeBuffers(args)
 	pickerController.showBufferPicker()
 end
 
-function ActionCommandHandler.executeValues(args)
-	logger.info("MetaFly action: values" .. (args and (" args=" .. args) or ""))
-	vim.notify("MetaFly values: " .. tostring(args), vim.log.levels.INFO)
-	pickerController.showValuesPicker(args)
-end
-
 -- Display a view, optionally specified by args.
 -- @param args  string|nil  Free-form argument string (e.g. a view name or path).
 function ActionCommandHandler.executeView(args)
@@ -103,6 +97,7 @@ end
 function ActionCommandHandler.executeSelect(args)
 	logger.info("MetaFly action: select" .. (args and (" args=" .. args) or ""))
 	vim.notify("MetaFly select: " .. tostring(args), vim.log.levels.INFO)
+	pickerController.showValuesPicker(args)
 end
 
 -- Run a query against the note database.
@@ -137,6 +132,5 @@ actionDispatch["select"] = ActionCommandHandler.executeSelect
 actionDispatch["query"] = ActionCommandHandler.executeQuery
 actionDispatch["search"] = ActionCommandHandler.executeSearch
 actionDispatch["refresh"] = ActionCommandHandler.executeRefresh
-actionDispatch["values"] = ActionCommandHandler.executeValues
 
 return ActionCommandHandler
