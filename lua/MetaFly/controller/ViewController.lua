@@ -29,6 +29,8 @@ function ViewController.showView(viewName)
 		return
 	end
 
+	logger.debug("MetaFly view: viewData for view " .. viewName .. ": " .. vim.inspect(viewData))
+
 	local beginline = '<!-- MetaFlyViewBegin "' .. view.name .. '" -->'
 	local endline = '<!-- MetaFlyViewEnd "' .. view.name .. '" -->'
 
