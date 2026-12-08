@@ -19,6 +19,11 @@ local columnSnippets = {
 		tables = { "NoteBox", "Note" },
 		condition = "Note.idNoteBox = NoteBox.id",
 	},
+	obsidianLink = {
+		statement = "'[[' || Note.noteId || '|' || Note.title || ']]'",
+		tables = { "Note" },
+		condition = nil,
+	},
 	wikkiLink = {
 		statement = "'[[' || Note.title || ']]'",
 		tables = { "Note" },
