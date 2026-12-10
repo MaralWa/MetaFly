@@ -3,6 +3,27 @@ local sqlite = require("sqlite.db")
 local tbl = require("sqlite.tbl")
 local datetime = sqlite.lib.datetime
 
+local function callSql(command, statement, mode)
+	if mode ~= nil then
+		command = command .. " -" .. mode
+	end
+	logger.debug("Executing command: " .. command .. ' "' .. statement .. '"')
+	local escapedStatement = statement:gsub('"', '\\"')
+	local sqlResult = io.popen(command .. ' "' .. escapedStatement .. '"')
+	local lines = {}
+
+	if sqlResult ~= nil then
+		for line in sqlResult:lines() do
+			table.insert(lines, line)
+		end
+		sqlResult:close()
+	else
+		lines = { "No results returned" }
+	end
+
+	return lines
+end
+
 local database = {}
 
 database.__index = database
@@ -125,32 +146,14 @@ function database:insertNote(values)
 	return self.DB.Note.insert(values)
 end
 
-function database:callSql(statement, mode)
-	local command = self.command
-	if mode ~= nil then
-		command = command .. " -" .. mode
-	end
-	-- print("Executing command: " .. command .. ' "' .. statement .. '"')
-	local escapedStatement = statement:gsub('"', '\\"')
-	local sqlResult = io.popen(command .. ' "' .. escapedStatement .. '"')
-
-	return sqlResult
-end
-
 function database:executeQuery(statement, mode)
-	local sqlResult = self:callSql(statement, mode)
-	local lines = {}
-
-	if sqlResult ~= nil then
-		for line in sqlResult:lines() do
-			table.insert(lines, line)
-		end
-		sqlResult:close()
-	else
-		lines = { "No results returned" }
+	logger.debug("Executing SQL statement: " .. statement)
+	if mode == nil then
+		return self:select(statement)
 	end
 
-	return lines
+	logger.debug("Executing SQL statement with sql mode: " .. mode)
+	return callSql(self.command, statement, mode)
 end
 
 function database:getQueryResultAsTable(statement)
