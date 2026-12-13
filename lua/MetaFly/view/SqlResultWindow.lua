@@ -159,33 +159,4 @@ function SqlResultWindow:saveToNewFile()
 	end)
 end
 
----Display SQL result from database:callSql
----@param database table The database instance
----@param statement string The SQL statement to execute
----@param mode string|nil Optional mode parameter for callSql
----@param title string|nil Optional window title
-function SqlResultWindow.displaySqlResult(statement, mode, title)
-	local database = require("MetaFly.model.database"):getInstance()
-	local sqlResult = database:executeQuery(statement, mode)
-	local lines = {}
-
-	if sqlResult ~= nil then
-		for line in sqlResult:lines() do
-			table.insert(lines, line)
-		end
-		sqlResult:close()
-	else
-		lines = { "No results returned" }
-	end
-
-	-- Create window with title
-	local window = SqlResultWindow:new(title or " SQL Result ")
-	window:setContent(lines)
-	window:open()
-
-	-- Append help text
-	vim.bo[window.popup.bufnr].modifiable = true
-	vim.bo[window.popup.bufnr].modifiable = false
-end
-
 return SqlResultWindow

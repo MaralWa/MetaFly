@@ -84,7 +84,7 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 	end)
 
 	it("inserts the current value at the original cursor when nothing is marked", function()
-		SnacksValuesPicker.open({ "apple", "pear" })
+		SnacksValuesPicker.open({ "apple", "pear" } 
 		local instance = picker({})
 		options.confirm(instance, options.items[2])
 
@@ -156,7 +156,7 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 	it("shows a keyboard legend and provides help in both picker windows", function()
 		SnacksValuesPicker.open({ "apple" })
 		assert.are.equal(
-			" F1: Help | Tab/S-Tab: Select | Enter: Commas | Alt-J: JSON | Ctrl-X: Bullets | Alt-N: Numbered",
+			" F1: Help | Tab/S-Tab: Select | Enter: Commas | Ctrl-J: JSON | Ctrl-X: Bullets | Ctrl-N: Numbered",
 			options.win.list.wo.winbar
 		)
 		assert.are.equal("toggle_help_input", options.win.input.keys["<F1>"][1])

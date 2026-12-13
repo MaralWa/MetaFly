@@ -22,7 +22,7 @@ to open the full keyboard help, including when the window is too narrow to show
 the whole legend.
 
 - `Enter` inserts values separated by `, `, for example `apple, pear`.
-- `Alt-J` inserts a JSON array, for example `[ "apple", "pear" ]`.
+- `Ctrl-J` inserts a JSON array, for example `[ "apple", "pear" ]`.
 - `Ctrl-X` inserts Markdown list items, one per line, for example:
 
   ```markdown
@@ -30,7 +30,7 @@ the whole legend.
   - pear
   ```
 
-- `Alt-N` inserts numbered list items, one per line, for example:
+- `Ctrl-N` inserts numbered list items, one per line, for example:
 
   ```markdown
   1. apple

@@ -8,8 +8,8 @@ ViewController = {
 function ViewController.openView(view, beginline, endline)
 	local viewData = view:getViewData()
 	if viewData == nil then
-		logger.error("MetaFly view: Failed to get view data for view: " .. viewName)
-		vim.notify("MetaFly view: Failed to get view data for view: " .. viewName, vim.log.levels.ERROR)
+		logger.error("MetaFly view: Failed to get view data for view: " .. view.name)
+		vim.notify("MetaFly view: Failed to get view data for view: " .. view.name, vim.log.levels.ERROR)
 		return
 	end
 
