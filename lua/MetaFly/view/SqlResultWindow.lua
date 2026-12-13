@@ -1,4 +1,5 @@
 local config = require("MetaFly.config"):getInstance()
+local logger = require("MetaFly.config"):getInstance():getLogger().child("view").child("SqlResultWindow")
 local Popup = require("nui.popup")
 local event = require("nui.utils.autocmd").event
 
@@ -165,7 +166,7 @@ end
 ---@param title string|nil Optional window title
 function SqlResultWindow.displaySqlResult(statement, mode, title)
 	local database = require("MetaFly.model.database"):getInstance()
-	local sqlResult = database:callSql(statement, mode)
+	local sqlResult = database:executeQuery(statement, mode)
 	local lines = {}
 
 	if sqlResult ~= nil then

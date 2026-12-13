@@ -46,6 +46,10 @@ function PickerController.createPickerview(fileName)
 end
 
 function PickerController.showValuesPicker(pickerName)
+	if type(pickerName) ~= "string" or pickerName == "" then
+		vim.notify("Values picker requires a view name", vim.log.levels.ERROR)
+		return
+	end
 	logger.info("showValuesPicker called with pickerName: " .. tostring(pickerName))
 	local view = ViewFactory.readFromFile(pickerName)
 	if view == nil then

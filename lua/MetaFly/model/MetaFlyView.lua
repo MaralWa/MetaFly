@@ -74,12 +74,30 @@ function MetaFlyView:getSqlResult()
 	return database:executeQuery(statement, self.sqlMode)
 end
 
-function MetaFlyView:getViewData()
-	local statement = self:getSelectStatement()
-	logger:debug("Executing SQL statement for view '" .. self.name .. "': " .. tostring(statement))
-	logger:debug("SQL mode for view '" .. self.name .. "': " .. tostring(self.sqlMode))
+function MetaFlyView:applyResultHandlers(result)
+	if self.resultHandlers ~= nil then
+		for _, handler in ipairs(self.resultHandlers) do
+			result = handler(result)
+		end
+	end
+	return result
+end
 
-	return self:getSqlResult()
+function MetaFlyView:applyFormatter(result)
+	if self.formatter ~= nil then
+		return self.formatter(result)
+	end
+	if self.sqlMode == nil then
+		return vim.split(vim.inspect(result), "\n", { plain = true })
+	end
+	return result
+end
+
+function MetaFlyView:getViewData()
+	local result = self:getSqlResult()
+	local processedResult = self:applyResultHandlers(result)
+
+	return self:applyFormatter(processedResult)
 end
 
 return MetaFlyView

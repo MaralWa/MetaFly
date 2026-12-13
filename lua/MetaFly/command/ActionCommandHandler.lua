@@ -105,7 +105,7 @@ end
 function ActionCommandHandler.executeQuery(args)
 	logger.info("MetaFly action: query" .. (args and (" args=" .. args) or ""))
 	vim.notify("MetaFly query: " .. tostring(args), vim.log.levels.INFO)
-	require("MetaFly.view.SqlResultWindow").displaySqlResult(args)
+	viewController.showQueryView(args)
 end
 
 -- Search notes by keyword or pattern given in args.

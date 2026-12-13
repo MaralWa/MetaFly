@@ -5,6 +5,26 @@ ViewController = {
 	currentView = nil,
 }
 
+function ViewController.openView(view, beginline, endline)
+	local viewData = view:getViewData()
+	if viewData == nil then
+		logger.error("MetaFly view: Failed to get view data for view: " .. viewName)
+		vim.notify("MetaFly view: Failed to get view data for view: " .. viewName, vim.log.levels.ERROR)
+		return
+	end
+
+	logger.debug("MetaFly view: viewData for view " .. view.name .. ": " .. vim.inspect(viewData))
+
+	local viewWindow = require("MetaFly.view.SqlResultWindow"):new("MetaFly View: " .. view.name)
+	viewWindow:setContent(viewData, beginline, endline)
+	viewWindow:open()
+end
+
+function ViewController.showQueryView(query)
+	local view = ViewFactory.createQueryView(query)
+	ViewController.openView(view, nil, nil)
+end
+
 function ViewController.showView(viewName)
 	if viewName == nil or viewName == "" then
 		logger.error("MetaFly view: showView called with invalid viewName: " .. tostring(viewName))
@@ -22,21 +42,10 @@ function ViewController.showView(viewName)
 		return
 	end
 
-	local viewData = view:getViewData()
-	if viewData == nil then
-		logger.error("MetaFly view: Failed to get view data for view: " .. viewName)
-		vim.notify("MetaFly view: Failed to get view data for view: " .. viewName, vim.log.levels.ERROR)
-		return
-	end
-
-	logger.debug("MetaFly view: viewData for view " .. viewName .. ": " .. vim.inspect(viewData))
-
 	local beginline = '<!-- MetaFlyViewBegin "' .. view.name .. '" -->'
 	local endline = '<!-- MetaFlyViewEnd "' .. view.name .. '" -->'
 
-	local viewWindow = require("MetaFly.view.SqlResultWindow"):new("MetaFly View: " .. view.name)
-	viewWindow:setContent(viewData, beginline, endline)
-	viewWindow:open()
+	ViewController.openView(view, beginline, endline)
 end
 
 return ViewController

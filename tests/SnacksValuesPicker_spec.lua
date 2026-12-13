@@ -12,7 +12,11 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 		originalNotify = vim.notify
 		options = nil
 		notifications = {}
-		Snacks = { picker = { pick = function(opts) options = opts end } }
+		Snacks = { picker = {
+			pick = function(opts)
+				options = opts
+			end,
+		} }
 		vim.notify = function(message, level)
 			table.insert(notifications, { message, level })
 		end
@@ -33,8 +37,12 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 	local function picker(selected)
 		return {
 			closed = false,
-			selected = function() return selected end,
-			close = function(self) self.closed = true end,
+			selected = function()
+				return selected
+			end,
+			close = function(self)
+				self.closed = true
+			end,
 		}
 	end
 
@@ -66,7 +74,7 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 			return { { value = "apple" }, { value = "pear" } }
 		end
 
-		local ok, err = pcall(PickerController.showValuesPicker, "NotesPicker")
+		local ok, err = pcall(PickerController.showValuesPicker, "ValuesPicker")
 		ViewFactory.resolveFileName = resolveFileName
 		MetaFlyView.getSqlResult = getSqlResult
 		assert.is_true(ok, tostring(err))
@@ -103,7 +111,8 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 	it("inserts marked values as an escaped JSON array in selection order", function()
 		local values = { 'a"b', "c\\d", "\t", "äpfel", "" }
 		SnacksValuesPicker.open(values)
-		local instance = picker({ options.items[3], options.items[1], options.items[2], options.items[4], options.items[5] })
+		local instance =
+			picker({ options.items[3], options.items[1], options.items[2], options.items[4], options.items[5] })
 		options.actions.insert_json(instance, nil)
 
 		local line = vim.api.nvim_buf_get_lines(buffer, 0, -1, false)[1]
