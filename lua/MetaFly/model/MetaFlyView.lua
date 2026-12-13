@@ -7,6 +7,7 @@ MetaFlyView.__index = MetaFlyView
 ---@field public name string
 ---@field public type string
 ---@field public description string
+---@field public selectStatement string
 ---@field public columns string|table
 ---@field public from string|table
 ---@field public where string
@@ -15,6 +16,8 @@ MetaFlyView.__index = MetaFlyView
 ---@field public limit number
 ---@field public groupBy string|table
 ---@field public sqlMode string
+---@field public resultHandlers table|nil
+---@field public formatter table|nil
 
 ---@param values table
 ---@return MetaFlyView
@@ -25,20 +28,33 @@ function MetaFlyView.new(values)
 	self.name = values["name"]
 	self.type = values["type"]
 	self.description = values["description"]
-	self.columns = vim.deepcopy(values["columns"])
-	self.from = values["from"]
-	self.where = values["where"]
-	self.sqlMode = values["sqlMode"]
-	self.inherits = values["inherits"]
-	self.orderBy = values["orderBy"]
-	self.groupBy = values["groupBy"]
-	self.limit = values["limit"]
+	if values["selectStatement"] ~= nil then
+		self.selectStatement = values["selectStatement"]
+	else
+		self.columns = vim.deepcopy(values["columns"])
+		self.from = values["from"]
+		self.where = values["where"]
+		self.sqlMode = values["sqlMode"]
+		self.inherits = values["inherits"]
+		self.orderBy = values["orderBy"]
+		self.groupBy = values["groupBy"]
+		self.limit = values["limit"]
+	end
+	if values["sqlMode"] ~= nil then
+		self.sqlMode = values["sqlMode"]
+	end
+	self.resultHandlers = values["resultHandlers"]
+	self.formatter = values["formatter"]
 
 	return self
 end
 
----@return string|nil
+---@return string
 function MetaFlyView:getSelectStatement()
+	if self.selectStatement ~= nil then
+		return self.selectStatement
+	end
+
 	local builder = SqlBuilder:new()
 	return builder
 		:withColumns(self.columns)
@@ -51,23 +67,37 @@ function MetaFlyView:getSelectStatement()
 		:build()
 end
 
-function MetaFlyView:getViewData()
-	local statement = self:getSelectStatement()
-	logger:debug("Executing SQL statement for view '" .. self.name .. "': " .. tostring(statement))
-	logger:debug("SQL mode for view '" .. self.name .. "': " .. tostring(self.sqlMode))
+---@return table
+function MetaFlyView:getSqlResult()
 	local database = require("MetaFly.model.database"):getInstance()
-	local sqlResult = database:callSql(statement, self.sqlMode)
-	local lines = {}
+	local statement = self:getSelectStatement()
+	return database:executeQuery(statement, self.sqlMode)
+end
 
-	if sqlResult ~= nil then
-		for line in sqlResult:lines() do
-			table.insert(lines, line)
+function MetaFlyView:applyResultHandlers(result)
+	if self.resultHandlers ~= nil then
+		for _, handler in ipairs(self.resultHandlers) do
+			result = handler(result)
 		end
-		sqlResult:close()
-	else
-		lines = { "No results returned" }
 	end
-	return lines
+	return result
+end
+
+function MetaFlyView:applyFormatter(result)
+	if self.formatter ~= nil then
+		return self.formatter(result)
+	end
+	if self.sqlMode == nil then
+		return vim.split(vim.inspect(result), "\n", { plain = true })
+	end
+	return result
+end
+
+function MetaFlyView:getViewData()
+	local result = self:getSqlResult()
+	local processedResult = self:applyResultHandlers(result)
+
+	return self:applyFormatter(processedResult)
 end
 
 return MetaFlyView

@@ -18,6 +18,15 @@ function ViewFactory.resolveFileName(viewName)
 	return Utils.findFileByBasename(viewDir, viewName, { ".yml", ".yaml" })
 end
 
+function ViewFactory.createQueryView(query)
+	local viewData = {
+		name = "Query Result",
+		type = "View",
+		selectStatement = query,
+	}
+	return MetaFlyView.new(viewData)
+end
+
 ---@param viewName string
 ---@return MetaFlyView|nil
 function ViewFactory.readFromFile(viewName)
@@ -28,7 +37,7 @@ function ViewFactory.readFromFile(viewName)
 		return require("MetaFly.model.PickerView").new(values)
 	end
 	create["View"] = function(values)
-		logger.debug("Creating picker view from values: " .. vim.inspect(values))
+		logger.debug("Creating view from values: " .. vim.inspect(values))
 		return require("MetaFly.model.MetaFlyView").new(values)
 	end
 
@@ -60,33 +69,6 @@ function ViewFactory.readFromFile(viewName)
 
 	logger.info("Creating view of type: " .. viewType)
 	return create[viewType](viewData)
-end
-
-function ViewFactory.createView(viewType, values)
-	if viewType == "PickerView" then
-		local PickerView = {}
-		PickerView.__index = PickerView
-
-		setmetatable(PickerView, {
-			__index = MetaFlyView, -- Inherit from MetaFlyView
-		})
-
-		function PickerView:new(values)
-			local newObject = MetaFlyView.new(self, values)
-			setmetatable(newObject, self)
-			newObject.columns = { "Note.title", "NoteBox.path || '/' || Note.fileName" }
-			newObject.from = "Note, NoteBox"
-			newObject.sqlMode = "csv"
-			table.insert(newObject.where, "Note.idNoteBox = NoteBox.id")
-			return newObject
-		end
-
-		return PickerView:new(values)
-	end
-
-	-- Add more view types as needed
-
-	return nil
 end
 
 return ViewFactory
