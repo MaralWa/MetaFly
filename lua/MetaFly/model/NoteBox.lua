@@ -112,7 +112,7 @@ end
 
 ---comment
 ---@param noteBoxconfig table
----@return NoteBox
+---@return NoteBox|nil
 ---@return boolean inserted true if a new NoteBox was
 ---inserted, false if an existing one was selected
 function NoteBox.selectOrInsertNoteBox(noteBoxconfig)

@@ -11,7 +11,7 @@ describe("MetaFly.command.ActionCommandHandler", function()
 		for _, a in ipairs(ActionCommandHandler.ACTIONS) do
 			lookup[a] = true
 		end
-		local expected = { "open", "buffers", "view", "select", "query", "search", "explore", "refresh" }
+		local expected = { "open", "buffers", "view", "select", "query", "search", "refresh" }
 		assert.are.equal(#expected, #ActionCommandHandler.ACTIONS)
 		for _, action in ipairs(expected) do
 			assert.is_true(lookup[action], "Expected action '" .. action .. "' to be present")
@@ -52,10 +52,6 @@ describe("MetaFly.command.ActionCommandHandler", function()
 
 	it("should have executeSearch function", function()
 		assert.is_function(ActionCommandHandler.executeSearch)
-	end)
-
-	it("should have executeExplore function", function()
-		assert.is_function(ActionCommandHandler.executeExplore)
 	end)
 
 	it("should have executeRefresh function", function()

@@ -61,19 +61,40 @@ describe("Database", function()
 		local previousPopen = io.popen
 		local previousCommand = db:getCommand()
 		local actualCommand
+		local closed = false
 		db:setCommand("sqlite3 test.db")
 		io.popen = function(command)
 			actualCommand = command
-			return {}
+			local emitted = false
+			return {
+				lines = function()
+					return function()
+						if not emitted then
+							emitted = true
+							return "[]"
+						end
+					end
+				end,
+				close = function()
+					closed = true
+					return true
+				end,
+			}
 		end
 
-		local ok, err = pcall(function()
-			db:callSql('SELECT * FROM NoteBox WHERE name = "Some NoteBox"')
-		end)
+		local ok, result = pcall(
+			db.executeQuery,
+			db,
+			'SELECT * FROM NoteBox WHERE name = "Some NoteBox"',
+			"json"
+		)
 
 		io.popen = previousPopen
 		db:setCommand(previousCommand)
-		assert.is_true(ok, err)
-		assert.equals('sqlite3 test.db "SELECT * FROM NoteBox WHERE name = \\"Some NoteBox\\""', actualCommand)
+
+		assert.is_true(ok, tostring(result))
+		assert.is_true(closed)
+		assert.are.same({ "[]" }, result)
+		assert.equals('sqlite3 test.db -json "SELECT * FROM NoteBox WHERE name = \\"Some NoteBox\\""', actualCommand)
 	end)
 end)

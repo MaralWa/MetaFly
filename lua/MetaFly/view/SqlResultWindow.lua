@@ -1,3 +1,5 @@
+local config = require("MetaFly.config"):getInstance()
+local logger = require("MetaFly.config"):getInstance():getLogger().child("view").child("SqlResultWindow")
 local Popup = require("nui.popup")
 local event = require("nui.utils.autocmd").event
 
@@ -90,11 +92,12 @@ end
 ---@param beginline string|nil Optional line to insert at the beginning of the content
 ---@param endline string|nil Optional line to insert at the end of the content
 function SqlResultWindow:setContent(lines, beginline, endline)
+	-- logger.debug("MetaFly view: " .. tostring(lines))
 	self.content = lines
 	self.beginline = beginline or ""
 	self.endline = endline or ""
 	vim.bo[self.popup.bufnr].modifiable = true
-	vim.api.nvim_buf_set_lines(self.popup.bufnr, 0, -1, false, lines)
+	vim.api.nvim_buf_set_lines(self.popup.bufnr, 0, -1, false, self.content)
 	vim.bo[self.popup.bufnr].modifiable = false
 end
 
@@ -154,35 +157,6 @@ function SqlResultWindow:saveToNewFile()
 			vim.notify("Save cancelled", vim.log.levels.WARN)
 		end
 	end)
-end
-
----Display SQL result from database:callSql
----@param database table The database instance
----@param statement string The SQL statement to execute
----@param mode string|nil Optional mode parameter for callSql
----@param title string|nil Optional window title
-function SqlResultWindow.displaySqlResult(statement, mode, title)
-	local database = require("MetaFly.model.database"):getInstance()
-	local sqlResult = database:callSql(statement, mode)
-	local lines = {}
-
-	if sqlResult ~= nil then
-		for line in sqlResult:lines() do
-			table.insert(lines, line)
-		end
-		sqlResult:close()
-	else
-		lines = { "No results returned" }
-	end
-
-	-- Create window with title
-	local window = SqlResultWindow:new(title or " SQL Result ")
-	window:setContent(lines)
-	window:open()
-
-	-- Append help text
-	vim.bo[window.popup.bufnr].modifiable = true
-	vim.bo[window.popup.bufnr].modifiable = false
 end
 
 return SqlResultWindow
