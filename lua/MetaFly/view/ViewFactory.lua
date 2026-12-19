@@ -56,8 +56,17 @@ function ViewFactory.hasRequiredColumn(viewData, requiredColumn)
 
 	if viewData.columns ~= nil then
 		for _, column in ipairs(viewData.columns) do
-			if column:match("[Aa][Ss]%s+['\"`%[]?" .. requiredColumn) then
-				return true
+			if type(column) == "table" then
+				if column[requiredColumn] ~= nil then
+					return true
+				end
+			elseif type(column) == "string" then
+				column = column:match("^%s*(.-)%s*$")
+				if column:match('^[`"%[]?' .. requiredColumn .. '[`"%]]?$')
+					or column:match("[Aa][Ss]%s+['\"`%[]?" .. requiredColumn .. "['\"`%]]?$")
+				then
+					return true
+				end
 			end
 		end
 	end
