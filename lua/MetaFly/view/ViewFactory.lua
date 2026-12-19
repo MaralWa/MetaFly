@@ -30,7 +30,7 @@ end
 function ViewFactory.hasRequiredColumn(viewData, requiredColumn)
 	if viewData.selectStatement ~= nil then
 		-- Spaltenliste zwischen SELECT und FROM extrahieren
-		local columns = selectStatement:match("[Ss][Ee][Ll][Ee][Cc][Tt]%s+(.-)%s+[Ff][Rr][Oo][Mm]")
+		local columns = viewData.selectStatement:match("[Ss][Ee][Ll][Ee][Cc][Tt]%s+(.-)%s+[Ff][Rr][Oo][Mm]")
 
 		if not columns then
 			return false
