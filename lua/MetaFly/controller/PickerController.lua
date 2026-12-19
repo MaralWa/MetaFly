@@ -110,7 +110,7 @@ function PickerController.showValuesPicker(pickerName)
 		return
 	end
 	if view.sqlMode ~= nil then
-		vim.notify("A values picker cannot use sqlMode", vim.log.levels.ERROR)
+		vim.notify("A values picker cannot use sqlMode " .. view.sqlMode, vim.log.levels.ERROR)
 		return
 	end
 	local getSqlResult = view:getSqlResult()
