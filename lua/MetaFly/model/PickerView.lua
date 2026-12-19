@@ -33,11 +33,6 @@ function PickerView.new(values)
 				end
 			end
 		end
-		if values["where"] then
-			self.where = "Note.idNoteBox = NoteBox.id and ( " .. values["where"] .. " )"
-		else
-			self.where = "Note.idNoteBox = NoteBox.id"
-		end
 	end
 	self.inherit = values["inherit"]
 	return self
