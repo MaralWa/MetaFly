@@ -1,3 +1,9 @@
+vim.opt.runtimepath:prepend(vim.fn.getcwd())
+local data_path = vim.fn.stdpath("data")
+vim.opt.runtimepath:append(data_path .. "/lazy/sqlite.lua")
+
+local Database = require("MetaFly.model.database")
+local Config = require("MetaFly.config")
 local SnacksValuesPicker = require("MetaFly.picker.SnacksValuesPicker")
 
 describe("MetaFly.picker.SnacksValuesPicker", function()
@@ -45,6 +51,29 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 			end,
 		}
 	end
+
+	local testConfig = {
+		database = "tests/TestData/MetaFly/metadata.db",
+		views = "tests/TestData/MetaFly/Views/",
+		logger = {
+			level = "debug",
+			logFile = "tests/TestData/MetaFly/logs/metafly.log",
+		},
+		noteBoxes = {
+			{
+				name = "TestData",
+				path = "tests/TestData",
+				maxdepth = 3,
+				ignored = { "MetaFly", "ignored", "Views" },
+			},
+		},
+	}
+
+	local config = Config:getInstance()
+	config:setOptions(testConfig)
+	local logger = config:getLogger()
+	local db = require("MetaFly.model.database"):getInstance()
+	logger.info("MetaFly Database initialized at: " .. db:getUri())
 
 	it("opens without a file preview", function()
 		SnacksValuesPicker.open({ "apple", "pear" })
