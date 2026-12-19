@@ -63,22 +63,30 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 
 	it("uses the YAML view description as the picker title", function()
 		local ViewFactory = require("MetaFly.view.ViewFactory")
-		local MetaFlyView = require("MetaFly.model.MetaFlyView")
+		local database = require("MetaFly.model.database")
 		local PickerController = require("MetaFly.controller.PickerController")
 		local resolveFileName = ViewFactory.resolveFileName
-		local getSqlResult = MetaFlyView.getSqlResult
+		local getInstance = database.getInstance
+		local query, sqlMode
 		ViewFactory.resolveFileName = function()
-			return vim.fn.getcwd() .. "/tests/TestData/Views/NotesPicker.yaml"
+			return vim.fn.getcwd() .. "/tests/TestData/Views/ValuesPicker.yaml"
 		end
-		MetaFlyView.getSqlResult = function()
-			return { { value = "apple" }, { value = "pear" } }
+		database.getInstance = function()
+			return {
+				executeQuery = function(_, statement, mode)
+					query, sqlMode = statement, mode
+					return { { value = "apple" }, { value = "pear" } }
+				end,
+			}
 		end
 
 		local ok, err = pcall(PickerController.showValuesPicker, "ValuesPicker")
 		ViewFactory.resolveFileName = resolveFileName
-		MetaFlyView.getSqlResult = getSqlResult
+		database.getInstance = getInstance
 		assert.is_true(ok, tostring(err))
-		assert.are.equal("Notes from some NoteBox", options.title)
+		assert.are.equal("SELECT Note.title AS value FROM Note", query)
+		assert.is_nil(sqlMode)
+		assert.are.equal("Select note titles", options.title)
 		assert.are.equal("apple", options.items[1].text)
 		assert.are.equal("pear", options.items[2].text)
 	end)

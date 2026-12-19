@@ -1,0 +1,9 @@
+---
+name: ValuesPicker
+type: Values
+description: Select note titles
+columns:
+  - value: Note.title
+from:
+  - Note
+---
