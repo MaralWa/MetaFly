@@ -84,7 +84,7 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 	end)
 
 	it("inserts the current value at the original cursor when nothing is marked", function()
-		SnacksValuesPicker.open({ "apple", "pear" } 
+		SnacksValuesPicker.open({ "apple", "pear" })
 		local instance = picker({})
 		options.confirm(instance, options.items[2])
 
@@ -146,8 +146,8 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 		SnacksValuesPicker.open({ "apple" })
 		for _, win in ipairs({ "input", "list" }) do
 			assert.are.equal("insert_markdown", options.win[win].keys["<c-x>"][1])
-			assert.are.equal("insert_json", options.win[win].keys["<a-j>"][1])
-			assert.are.equal("insert_numbered", options.win[win].keys["<a-n>"][1])
+			assert.are.equal("insert_json", options.win[win].keys["<c-j>"][1])
+			assert.are.equal("insert_numbered", options.win[win].keys["<c-n>"][1])
 			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<a-j>"].mode)
 			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<a-n>"].mode)
 		end

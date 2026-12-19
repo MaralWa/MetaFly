@@ -24,18 +24,20 @@ function PickerView.new(values)
 	local self = MetaFlyView.new(values)
 	logger.debug("Creating new PickerView with values: " .. tostring(values))
 	setmetatable(self, PickerView)
-	self.columns = PickerView.columns
-	if values.from ~= nil then
-		for _, fromTable in ipairs(values.from) do
-			if not vim.tbl_contains(self.from, fromTable) then
-				table.insert(self.from, fromTable)
+	if self.type == "Picker" then
+		self.columns = PickerView.columns
+		if values.from ~= nil then
+			for _, fromTable in ipairs(values.from) do
+				if not vim.tbl_contains(self.from, fromTable) then
+					table.insert(self.from, fromTable)
+				end
 			end
 		end
-	end
-	if values["where"] then
-		self.where = "Note.idNoteBox = NoteBox.id and ( " .. values["where"] .. " )"
-	else
-		self.where = "Note.idNoteBox = NoteBox.id"
+		if values["where"] then
+			self.where = "Note.idNoteBox = NoteBox.id and ( " .. values["where"] .. " )"
+		else
+			self.where = "Note.idNoteBox = NoteBox.id"
+		end
 	end
 	self.inherit = values["inherit"]
 	return self

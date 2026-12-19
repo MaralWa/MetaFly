@@ -45,6 +45,58 @@ function PickerController.createPickerview(fileName)
 	end
 end
 
+function PickerController.validateValuesPickerView(view)
+	if view == nil then
+		logger.error("Picker view is nil")
+		vim.notify("Picker view is nil", vim.log.levels.ERROR)
+		return false
+	end
+
+	if view.sqlMode ~= nil and view.sqlMode ~= "" then
+		logger.error("A view defining a values Picker cannot use sqlMode: : " .. tostring(view.sqlMode))
+		vim.notify(
+			"A view defining a values Picker cannot use sqlMode: : " .. tostring(view.sqlMode),
+			vim.log.levels.ERROR
+		)
+		return false
+	end
+
+	if view.colums ~= nil then
+		if type(view.colums) ~= "table" then
+			logger.error("A view defining a values Picker must have colums as a table")
+			vim.notify("A view defining a values Picker must have colums as a table", vim.log.levels.ERROR)
+			return false
+		end
+		local hasValueColumn = false
+		for _, col in ipairs(view.colums) do
+			if type(col) ~= "string" then
+				logger.error("A view defining a values Picker must have colums as a table of strings")
+				vim.notify(
+					"A view defining a values Picker must have colums as a table of strings",
+					vim.log.levels.ERROR
+				)
+				return false
+			end
+			if col == "value" then
+				hasValueColumn = true
+			end
+		end
+		if not hasValueColumn then
+			logger.error("A view defining a values Picker must have a 'value' column")
+			vim.notify("A view defining a values Picker must have a 'value' column", vim.log.levels.ERROR)
+			return false
+		end
+	end
+
+	if view.selectStatement ~= nil and view.selectStatement ~= "" then
+		logger.error("A view defining a values Picker must have a selectStatement")
+		vim.notify("A view defining a values Picker must have a selectStatement", vim.log.levels.ERROR)
+		return false
+	end
+
+	return true
+end
+
 function PickerController.showValuesPicker(pickerName)
 	if type(pickerName) ~= "string" or pickerName == "" then
 		vim.notify("Values picker requires a view name", vim.log.levels.ERROR)

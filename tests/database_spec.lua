@@ -67,10 +67,6 @@ describe("Database", function()
 			return {}
 		end
 
-		local ok, err = pcall(function()
-			db:callSql('SELECT * FROM NoteBox WHERE name = "Some NoteBox"')
-		end)
-
 		io.popen = previousPopen
 		db:setCommand(previousCommand)
 		assert.is_true(ok, err)

@@ -27,6 +27,44 @@ function ViewFactory.createQueryView(query)
 	return MetaFlyView.new(viewData)
 end
 
+function ViewFactory.hasRequiredColumn(viewData, requiredColumn)
+	if viewData.selectStatement ~= nil then
+		-- Spaltenliste zwischen SELECT und FROM extrahieren
+		local columns = selectStatement:match("[Ss][Ee][Ll][Ee][Cc][Tt]%s+(.-)%s+[Ff][Rr][Oo][Mm]")
+
+		if not columns then
+			return false
+		end
+
+		-- Prüfen, ob eine Spalte "value" enthalten ist
+		for column in columns:gmatch("[^,]+") do
+			-- remove leading and trailing whitespace
+			column = column:match("^%s*(.-)%s*$")
+
+			-- Alias prüfen (z.B. SELECT foo AS value)
+			if column:match("[Aa][Ss]%s+['\"`%[]?" .. requiredColumn) then
+				return true
+			end
+
+			-- Direkter Spaltenname (z.B. SELECT value)
+			if column:match('^[`"%[]?' .. requiredColumn .. '[`"%]]?$') then
+				return true
+			end
+		end
+		return false
+	end
+
+	if viewData.columns ~= nil then
+		for _, column in ipairs(viewData.columns) do
+			if column:match("[Aa][Ss]%s+['\"`%[]?" .. requiredColumn) then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
 ---@param viewName string
 ---@return MetaFlyView|nil
 function ViewFactory.readFromFile(viewName)
@@ -39,6 +77,15 @@ function ViewFactory.readFromFile(viewName)
 	create["View"] = function(values)
 		logger.debug("Creating view from values: " .. vim.inspect(values))
 		return require("MetaFly.model.MetaFlyView").new(values)
+	end
+	create["Values"] = function(values)
+		if not ViewFactory.hasRequiredColumn(values, "value") then
+			logger.error("Notes picker view does not have 'value' column")
+			vim.notify("Notes picker view does not have 'value' column", vim.log.levels.ERROR)
+			return nil
+		end
+		logger.debug("Creating values picker view from values: " .. vim.inspect(values))
+		return require("MetaFly.model.PickerView").new(values)
 	end
 
 	logger.info("Resolving file name for view: " .. viewName)

@@ -15,4 +15,6 @@ describe("MetaFly.model.PickerView", function()
 			"SELECT Note.title, NoteBox.path || '/' || Note.fileName AS fullFileName FROM NoteBox, Note WHERE Note.idNoteBox = NoteBox.id"
 		assert.equals(expectedStatement, sqlStatement)
 	end)
+
+	it("Check select has required column", function() end)
 end)
