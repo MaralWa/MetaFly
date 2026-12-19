@@ -109,6 +109,10 @@ function PickerController.showValuesPicker(pickerName)
 		vim.notify("Failed to load picker view from file: " .. pickerName, vim.log.levels.ERROR)
 		return
 	end
+	if view.sqlMode ~= nil then
+		vim.notify("A values picker cannot use sqlMode", vim.log.levels.ERROR)
+		return
+	end
 	local getSqlResult = view:getSqlResult()
 	local values = {}
 	for _, row in ipairs(getSqlResult) do
