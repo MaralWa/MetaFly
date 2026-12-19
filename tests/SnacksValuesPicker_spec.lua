@@ -148,8 +148,8 @@ describe("MetaFly.picker.SnacksValuesPicker", function()
 			assert.are.equal("insert_markdown", options.win[win].keys["<c-x>"][1])
 			assert.are.equal("insert_json", options.win[win].keys["<c-j>"][1])
 			assert.are.equal("insert_numbered", options.win[win].keys["<c-n>"][1])
-			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<a-j>"].mode)
-			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<a-n>"].mode)
+			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<c-j>"].mode)
+			assert.are.same(win == "input" and { "n", "i" } or "n", options.win[win].keys["<c-n>"].mode)
 		end
 	end)
 
