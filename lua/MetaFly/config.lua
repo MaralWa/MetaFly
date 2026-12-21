@@ -61,20 +61,22 @@ local DefaultConfig = {
 		logFile = "~/.config/metafly.log",
 	},
 	formatters = {
-		["default"] = function(metadata, note)
-			local formattedMetadata = {}
-			for key, value in pairs(metadata) do
-				table.insert(formattedMetadata, key .. ": " .. value)
-			end
-			return formattedMetadata
+		["default"] = function(viewData, options)
+			return require("MetaFly.utils.ViewFormatter").format(viewData, options)
 		end,
 		["markdownTable"] = function(viewData, options)
 			return require("MetaFly.utils.ViewFormatter").formatMarkdownTable(viewData, options)
+		end,
+		["swimlanes"] = function(viewData, options)
+			return require("MetaFly.utils.ViewFormatter").formatSwimlane(viewData, options)
 		end,
 	},
 }
 
 function Config:getFormatter(name)
+	local logger = self:getLogger().child("config").child("getFormatter")
+	logger:debug("Getting formatter for name: " .. name)
+	logger:debug("Available formatters: " .. vim.inspect(self.formatters))
 	if self.formatters[name] then
 		return self.formatters[name]
 	else
@@ -100,6 +102,11 @@ function Config:setOptions(opts)
 	end
 	if user_config.logger ~= nil then
 		self.logger = user_config.logger
+	end
+	if user_config.formatters ~= nil then
+		self.formatters = user_config.formatters
+	else
+		self.formatters = DefaultConfig.formatters
 	end
 end
 
