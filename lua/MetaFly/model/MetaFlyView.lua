@@ -87,18 +87,13 @@ function MetaFlyView:applyFormatter(result)
 	logger:debug("Applying formatter for view '%s'", self.name)
 	logger:debug("Formatter configuration: %s", vim.inspect(self.formatter or {}))
 	local formatterConfig = self.formatter or {}
-	local formatterFunction = nil
-	if formatterConfig.name ~= nil then
-		lugger:debug(
-			"Applying formatter '%s' with options: %s",
-			formatterConfig.name or " ,",
-			vim.inspect(self.formatter.options)
-		)
-		formatterFunction = require("MetaFly.config"):getInstance():getFormatter(self.formatter.name)
-	end
-	local options = self.formatter.options or {}
+	local formatterName = formatterConfig.name or "default"
+	local formatterOptions = formatterConfig.options or {}
+
+	logger:debug("Applying formatter '%s' with options: %s", formatterName, vim.inspect(formatterOptions))
+	local formatterFunction = require("MetaFly.config"):getInstance():getFormatter(formatterName)
 	if formatterFunction ~= nil then
-		return formatterFunction(result, options)
+		return formatterFunction(result, formatterOptions)
 	end
 	return nil
 end
