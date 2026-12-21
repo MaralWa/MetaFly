@@ -68,7 +68,9 @@ local DefaultConfig = {
 			end
 			return formattedMetadata
 		end,
-		["markdownTable"] = require("MetaFly.utils.ViewFormatter").formatMarkdownTable,
+		["markdownTable"] = function(viewData, options)
+			return require("MetaFly.utils.ViewFormatter").formatMarkdownTable(viewData, options)
+		end,
 	},
 }
 
