@@ -84,17 +84,23 @@ function MetaFlyView:applyResultHandlers(result)
 end
 
 function MetaFlyView:applyFormatter(result)
-	if self.formatter ~= nil then
-		return self.formatter(result)
+	logger:debug("Applying formatter for view '%s'", self.name)
+	logger:debug("Formatter configuration: %s", vim.inspect(self.formatter or {}))
+	local formatterConfig = self.formatter or {}
+	local formatterName = formatterConfig.name or "default"
+	local formatterOptions = formatterConfig.options or {}
+
+	logger:debug("Applying formatter '%s' with options: %s", formatterName, vim.inspect(formatterOptions))
+	local formatterFunction = require("MetaFly.config"):getInstance():getFormatter(formatterName)
+	if formatterFunction ~= nil then
+		return formatterFunction(result, formatterOptions)
 	end
-	if self.sqlMode == nil then
-		return vim.split(vim.inspect(result), "\n", { plain = true })
-	end
-	return result
+	return nil
 end
 
 function MetaFlyView:getViewData()
 	local result = self:getSqlResult()
+	logger:debug("Raw SQL result for view '%s': %s", self.name, vim.inspect(result))
 	local processedResult = self:applyResultHandlers(result)
 
 	return self:applyFormatter(processedResult)

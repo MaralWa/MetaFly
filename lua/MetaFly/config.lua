@@ -28,6 +28,7 @@ local instance = nil
 ---@field logger MetaFly.config.Logger
 ---@field views string
 ---@field valuesSeparator string
+---@field formatters table<string, function(table, table): table>
 
 -- Standardwerte (ptional)
 local defaults = {
@@ -59,7 +60,29 @@ local DefaultConfig = {
 		level = "error",
 		logFile = "~/.config/metafly.log",
 	},
+	formatters = {
+		["default"] = function(viewData, options)
+			return require("MetaFly.utils.ViewFormatter").format(viewData, options)
+		end,
+		["markdownTable"] = function(viewData, options)
+			return require("MetaFly.utils.ViewFormatter").formatMarkdownTable(viewData, options)
+		end,
+		["swimlanes"] = function(viewData, options)
+			return require("MetaFly.utils.ViewFormatter").formatSwimlane(viewData, options)
+		end,
+	},
 }
+
+function Config:getFormatter(name)
+	local logger = self:getLogger().child("config").child("getFormatter")
+	logger:debug("Getting formatter for name: " .. name)
+	logger:debug("Available formatters: " .. vim.inspect(self.formatters))
+	if self.formatters[name] then
+		return self.formatters[name]
+	else
+		return self.formatters["default"]
+	end
+end
 
 -- setup() wird vom Benutzer aufgerufen
 function Config:setOptions(opts)
@@ -79,6 +102,11 @@ function Config:setOptions(opts)
 	end
 	if user_config.logger ~= nil then
 		self.logger = user_config.logger
+	end
+	if user_config.formatters ~= nil then
+		self.formatters = user_config.formatters
+	else
+		self.formatters = DefaultConfig.formatters
 	end
 end
 
