@@ -84,13 +84,15 @@ function MetaFlyView:applyResultHandlers(result)
 end
 
 function MetaFlyView:applyFormatter(result)
-	if self.formatter ~= nil then
-		return self.formatter(result)
+	local formatterFunction = nil
+	if self.formatter ~= nil and self.formatter.name ~= nil then
+		formatterFunction = require("MetaFly.config"):getInstance():getFormatter(self.formatter.name)
 	end
-	if self.sqlMode == nil then
-		return vim.split(vim.inspect(result), "\n", { plain = true })
+	local options = self.formatter.options or {}
+	if formatterFunction ~= nil then
+		return formatterFunction(result, options)
 	end
-	return result
+	return nil
 end
 
 function MetaFlyView:getViewData()

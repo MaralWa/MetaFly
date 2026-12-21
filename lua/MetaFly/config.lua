@@ -28,6 +28,7 @@ local instance = nil
 ---@field logger MetaFly.config.Logger
 ---@field views string
 ---@field valuesSeparator string
+---@field formatters table<string, function(table, table): table>
 
 -- Standardwerte (ptional)
 local defaults = {
@@ -59,7 +60,25 @@ local DefaultConfig = {
 		level = "error",
 		logFile = "~/.config/metafly.log",
 	},
+	formatters = {
+		["default"] = function(metadata, note)
+			local formattedMetadata = {}
+			for key, value in pairs(metadata) do
+				table.insert(formattedMetadata, key .. ": " .. value)
+			end
+			return formattedMetadata
+		end,
+		["markdownTable"] = require("MetaFly.utils.ViewFormatter").formatMarkdownTable,
+	},
 }
+
+function Config:getFormatter(name)
+	if self.formatters[name] then
+		return self.formatters[name]
+	else
+		return self.formatters["default"]
+	end
+end
 
 -- setup() wird vom Benutzer aufgerufen
 function Config:setOptions(opts)
@@ -89,7 +108,7 @@ end
 function Config:getLogger()
 	if self.theLogger == nil then
 		local loggerConfig = self.logger or DefaultConfig.logger
-		self.theLogger = require("MetaFly.utils.Logger").setup({
+		self.theLogger = require("MetaFly..Logger").setup({
 			name = "MetaFly",
 			level = loggerConfig.level or "error",
 			file = loggerConfig.logFile,
